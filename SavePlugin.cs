@@ -1,14 +1,16 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BattleheartMods;
 using BepInEx;
 using BepInEx.Configuration;
+using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Opens the save editor and keeps the copies of saves.</summary>
-[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "0.1.0")]
+[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "0.1.1")]
 [BepInDependency(Library.Guid, "0.2.0")]
 public class SavePlugin : BaseUnityPlugin
 {
@@ -37,7 +39,25 @@ public class SavePlugin : BaseUnityPlugin
         if (Input.GetKeyDown(key.Value)) OpenMenu();
         if (!Reload || panel) return;
         Reload = false;
+        StartCoroutine(LoadMap());
+    }
+
+    /// <summary>Fades out and loads the map, like the game does it when you come back from somewhere.</summary>
+    private static IEnumerator LoadMap()
+    {
+        var brain = Traverse.Create(FindObjectOfType(AccessTools.TypeByName("MotherBrain_Map")));
+        var fader = brain.Field("fader").GetValue<Renderer>();
+        brain.Field("fade").SetValue(true);
+        brain.Field("fadeSpeed").SetValue(3f);
+        while (fader && fader.material.color.a < 1) yield return null;
+
+        // The game takes its black picture along and throws it away in the next scene, but not if that is a map again.
+        var kept = (Component)FindObjectOfType(AccessTools.TypeByName("Preserve"));
+        var black = kept ? Traverse.Create(kept).Field("fader").GetValue<GameObject>() : null;
         Application.LoadLevel("map");
+        yield return null;
+        if (black) Destroy(black);
+        if (kept) Destroy(kept.gameObject);
     }
 
     /// <summary>The mod menu calls this for its "Open" button.</summary>
