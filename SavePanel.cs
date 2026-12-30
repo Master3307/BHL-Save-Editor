@@ -220,6 +220,13 @@ public class SavePanel : Panel
         Number("Endurance", SaveText.Hero, SaveText.Endurance, 1, 999, 1, attribute);
         Number("Charisma", SaveText.Hero, SaveText.Charisma, 1, 999, 1, attribute);
         Number("Attribute points", SaveText.Hero, SaveText.Points, 0, 999, 1, "Points you can still give to attributes. The game gives three with each level.");
+
+        entries.Add(new Entry { Name = "On top of attributes, skills and equipment" });
+        foreach (var one in Bonuses.All)
+        {
+            var stat = one;
+            Number(stat.Name, () => save.Bonus(stat.Field), 0, stat.Most, stat.Step, stat.About, value => save.SetBonus(stat.Field, value), "+{0}" + stat.Unit);
+        }
     }
 
     // The game carries the notes of its makers about each quest, so they can be read from there.
@@ -364,6 +371,11 @@ public class SavePanel : Panel
     /// <summary>A number with an arrow at each end. A click on the number itself allows typing.</summary>
     private void Number(string name, int part, int index, int least, int most, int step, string text, Action<int> set = null)
     {
+        Number(name, () => save[part, index], least, most, step, text, set ?? (value => save[part, index] = value), "{0}");
+    }
+
+    private void Number(string name, Func<int> get, int least, int most, int step, string text, Action<int> set, string look)
+    {
         Entry entry = null;
         entry = new Entry
         {
@@ -371,7 +383,7 @@ public class SavePanel : Panel
             About = text,
             Control = place =>
             {
-                var now = save[part, index];
+                var now = get();
                 var clicked = Arrows(place) * step;
                 var middle = new Rect(place.x + 56, place.y, place.width - 112, place.height);
                 var number = now + clicked;
@@ -380,15 +392,13 @@ public class SavePanel : Panel
                     Button(middle, typed + (Time.unscaledTime % 1 < .5f ? "_" : " "), true, 24);
                     if (!int.TryParse(typed, out number)) number = now;
                 }
-                else if (Button(middle, now.ToString(), false, 24))
+                else if (Button(middle, string.Format(look, now), false, 24))
                 {
                     typing = entry;
                     typed = "";
                 }
                 if (number == now) return;
-                number = Mathf.Clamp(number, least, most);
-                if (set == null) save[part, index] = number;
-                else set(number);
+                set(Mathf.Clamp(number, least, most));
             }
         };
         entries.Add(entry);

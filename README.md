@@ -12,7 +12,7 @@ In the list of characters, click the gear and then the pencil. While you play, p
 
 <p align="center"><img src="screenshots/button.png" alt="The pencil beside a character, with the button of Save Sharing next to it" width="600"></p>
 
-- **Hero:** level, gold, attributes and attribute points
+- **Hero:** level, gold, attributes and attribute points, and further down crit, speed, health, dodge and everything else from the character screen
 - **Quests:** all 80 steps the game keeps track of, each with the note its makers left about it
 - **Places:** hide them, find them, or mark them as visited
 - **Skills:** learn or forget every skill and passive
@@ -25,8 +25,13 @@ Nothing counts until you click "Save changes", and before that the mod keeps a c
 | :---: | :---: |
 | <img src="screenshots/hero.png" alt="Level, gold and attributes with arrows to change them" width="400"> | <img src="screenshots/places.png" alt="The list of places, each hidden, found or visited" width="400"> |
 
+| Crit, speed and more |
+| :---: |
+| <img src="screenshots/stats.png" alt="Crit at +25%, movement speed at +50% and attack speed at +10%" width="400"> |
+
 ### Good to know
 
+- The game never saves crit, speed and the like. It works them out from your attributes, skills and equipment. What you set here comes on top, stays in the save of this character, and only counts while this mod is installed.
 - The list of quests gives away the story.
 - The game expects quests in an order. If you skip steps, somebody may have nothing more to say. Then go back with a copy.
 - If you save changes in a level, you are back on the map when you close the window.

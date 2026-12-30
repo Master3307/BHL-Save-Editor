@@ -1,6 +1,6 @@
 {
   "name": "Save Editor",
-  "description": "Changes what a character has done and can do: quests, places, skills, attributes, treasures and people. Keeps a copy of the save before every change.",
+  "description": "Changes what a character has done and can do: quests, places, skills, attributes, crit, speed, treasures and people. Keeps a copy of the save before every change.",
   "author": "MrKoby07",
   "homepage": "https://github.com/Master3307/BHL-Save-Editor",
   "license": "MIT",

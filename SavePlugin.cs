@@ -10,7 +10,7 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Opens the save editor and keeps the copies of saves.</summary>
-[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.1.0")]
+[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.2.0")]
 [BepInDependency(Library.Guid, "1.1.0")]
 public class SavePlugin : BaseUnityPlugin
 {
@@ -36,6 +36,7 @@ public class SavePlugin : BaseUnityPlugin
         key = Config.Bind("General", "Key", KeyCode.F4, "Opens and closes the save editor.");
         most = Config.Bind("General", "Copies to keep", 50, new ConfigDescription("Before every change, the save editor keeps a copy of the save. When there are more than this, the oldest go.", new AcceptableValueRange<int>(10, 500)));
 
+        Bonuses.Install(new Harmony(Info.Metadata.GUID), Info.Metadata.GUID);
         Library.AddCharacterButton(Info.Metadata.GUID, "edit", Pencil(), OpenFor);
     }
 

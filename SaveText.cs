@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using BattleheartMods;
 
 /// <summary>
 /// One save: parts split by "~", and most parts are values split by "|". Changes only the values it is asked to,
@@ -20,13 +22,23 @@ public class SaveText
 
     private const int GameParts = 15, Empty = 999;
 
-    private readonly string[][] parts;
+    /// <summary>What this mod calls its own value in the save.</summary>
+    public const string BonusId = "stats";
+
+    private const string BonusKey = "data/de.mrkoby07.bhl.saveeditor/" + BonusId;
+
+    private string[][] parts;
 
     public SaveText(string text)
     {
-        parts = text.Split('~').Select(p => p.Split('|')).ToArray();
+        parts = Split(text);
         // Saves from the first versions of the game lack the last part.
         if (parts.Length < GameParts - 1 || parts[Hero].Length <= Charisma) throw new FormatException("This is not a save.");
+    }
+
+    private static string[][] Split(string text)
+    {
+        return text.Split('~').Select(p => p.Split('|')).ToArray();
     }
 
     public override string ToString()
@@ -90,6 +102,45 @@ public class SaveText
         var used = part == Skills ? UsedSkills : UsedPassives;
         for (var i = 0; i < Count(used); i++)
             if (this[used, i] == index) this[used, i] = Empty;
+    }
+
+    /// <summary>What comes on top of a stat that the game works out by itself.</summary>
+    public int Bonus(string stat)
+    {
+        string text;
+        int bonus;
+        SavePart.Read(ToString()).TryGetValue(BonusKey, out text);
+        return Read(text).TryGetValue(stat, out bonus) ? bonus : 0;
+    }
+
+    public void SetBonus(string stat, int bonus)
+    {
+        var values = SavePart.Read(ToString());
+        string text;
+        values.TryGetValue(BonusKey, out text);
+        var all = Read(text);
+        all.Remove(stat);
+        if (bonus != 0) all[stat] = bonus;
+        if (all.Count == 0) values.Remove(BonusKey);
+        else values[BonusKey] = Write(all);
+        parts = Split(SavePart.Write(ToString(), values));
+    }
+
+    /// <summary>Reads "crit=5,speed=10". Leaves out what it doesn't understand, because the save can come from somebody else.</summary>
+    public static Dictionary<string, int> Read(string text)
+    {
+        var found = new Dictionary<string, int>();
+        foreach (var pair in (text ?? "").Split(',').Select(p => p.Split('=')))
+        {
+            int bonus;
+            if (pair.Length == 2 && int.TryParse(pair[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out bonus)) found[pair[0]] = bonus;
+        }
+        return found;
+    }
+
+    public static string Write(Dictionary<string, int> bonuses)
+    {
+        return string.Join(",", bonuses.OrderBy(b => b.Key, StringComparer.Ordinal).Select(b => b.Key + "=" + b.Value.ToString(CultureInfo.InvariantCulture)).ToArray());
     }
 
     /// <summary>How often a value is in a part.</summary>
