@@ -10,11 +10,10 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Opens the save editor and keeps the copies of saves.</summary>
-[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.0.0")]
-[BepInDependency(Library.Guid, "0.2.0")]
+[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.1.0")]
+[BepInDependency(Library.Guid, "1.1.0")]
 public class SavePlugin : BaseUnityPlugin
 {
-    private const string ButtonName = "bhl edit save";
     private const string When = "yyyy-MM-dd HH.mm.ss";
 
     public static SavePlugin Me;
@@ -30,8 +29,6 @@ public class SavePlugin : BaseUnityPlugin
     private ConfigEntry<KeyCode> key;
     private ConfigEntry<int> most;
     private SavePanel panel;
-    private static Texture2D sheet;
-    private static Mesh square;
 
     private void Awake()
     {
@@ -39,76 +36,25 @@ public class SavePlugin : BaseUnityPlugin
         key = Config.Bind("General", "Key", KeyCode.F4, "Opens and closes the save editor.");
         most = Config.Bind("General", "Copies to keep", 50, new ConfigDescription("Before every change, the save editor keeps a copy of the save. When there are more than this, the oldest go.", new AcceptableValueRange<int>(10, 500)));
 
-        var harmony = new Harmony(Info.Metadata.GUID);
-        harmony.Patch(AccessTools.Method("SaveSlot:Awake"), prefix: Hook(nameof(KeepPlace)), postfix: Hook(nameof(AddButton)));
-        harmony.Patch(AccessTools.Method("MotherBrain_FileIO:checkInput"), prefix: Hook(nameof(FindClick)), postfix: Hook(nameof(AfterInput)));
+        Library.AddCharacterButton(Info.Metadata.GUID, "edit", Pencil(), OpenFor);
     }
 
-    private static HarmonyMethod Hook(string name)
+    private void OpenFor(int character)
     {
-        return new HarmonyMethod(typeof(SavePlugin), name);
+        OpenMenu();
+        if (panel) panel.First = character;
     }
 
-    // Beside each character, the game has room for a fourth button: uploading to a cloud, which it throws away on
-    // computers. It gets the pencil. The game slides, fades and darkens it by itself, like the ones beside it.
-
-    /// <summary>Hides the fourth button from the game while it would throw it away and close the gap.</summary>
-    public static void KeepPlace(ref Renderer ___myCloud, out Renderer __state)
+    private static Texture2D Pencil()
     {
-        __state = ___myCloud;
-        ___myCloud = null;
-    }
-
-    public static void AddButton(ref Renderer ___myCloud, Renderer __state)
-    {
-        ___myCloud = __state;
-        if (!__state) return;
-        __state.transform.name = ButtonName;
-        var shape = __state.GetComponent<MeshFilter>();
-        if (!sheet) Prepare(shape.sharedMesh);
-        shape.sharedMesh = square;
-        __state.material.mainTexture = sheet;
-    }
-
-    private static void Prepare(Mesh like)
-    {
-        sheet = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+        var picture = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
         using (var stream = typeof(SavePlugin).Assembly.GetManifestResourceStream("edit.png"))
         {
             var data = new byte[stream.Length];
             stream.Read(data, 0, data.Length);
-            sheet.LoadImage(data);
+            picture.LoadImage(data);
         }
-        // The game looks at this list from behind, so its own square is bent into shape instead of making a new one.
-        square = Instantiate(like);
-        var size = square.bounds.size;
-        square.vertices = square.vertices.Select(v => new Vector3(v.x / size.x, v.y / size.y, v.z) * 1.1f).ToArray(); // as high as "copy" beside it
-        var uv = square.uv;
-        float left = uv.Min(c => c.x), right = uv.Max(c => c.x), bottom = uv.Min(c => c.y), top = uv.Max(c => c.y);
-        square.uv = uv.Select(c => new Vector2((c.x - left) / (right - left), (c.y - bottom) / (top - bottom))).ToArray();
-        square.RecalculateBounds();
-    }
-
-    /// <summary>The game acts when the mouse button is let go. Remembers beforehand whether that is happening on the pencil.</summary>
-    public static void FindClick(int ___TouchCount, int ___currentPage, bool ___scrollMode, int ___editingSlot, Camera ___IOCamera, LayerMask ___subButtonsMask, out int __state)
-    {
-        RaycastHit hit;
-        var let = ___TouchCount > 0 && !Input.GetMouseButton(0) && ___currentPage == 0 && !___scrollMode && ___editingSlot > 0;
-        __state = let && Physics.Raycast(___IOCamera.ScreenPointToRay(Input.mousePosition), out hit, 2000, ___subButtonsMask) && hit.transform.name == ButtonName ? ___editingSlot : 0;
-    }
-
-    /// <summary>Closes the row like the game's own "copy" does, and opens the editor with that character.</summary>
-    public static void AfterInput(object __instance, int __state)
-    {
-        if (__state == 0) return;
-        var brain = Traverse.Create(__instance);
-        brain.Field("selectSound").GetValue<AudioSource>().Play();
-        brain.Field("editingSlotScript").Method("deactivate").GetValue();
-        brain.Field("editingSlotScript").SetValue(null);
-        brain.Field("editingSlot").SetValue(-1);
-        brain.Method("unDimAll").GetValue();
-        Me.OpenMenu();
-        if (Me.panel) Me.panel.First = __state;
+        return picture;
     }
 
     private void Update()

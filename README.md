@@ -10,7 +10,7 @@
 
 In the list of characters, click the gear and then the pencil. While you play, press <kbd>F4</kbd> on the map or in a level.
 
-<p align="center"><img src="screenshots/button.png" alt="The pencil between copy and delete, beside a character" width="600"></p>
+<p align="center"><img src="screenshots/button.png" alt="The pencil beside a character, with the button of Save Sharing next to it" width="600"></p>
 
 - **Hero:** level, gold, attributes and attribute points
 - **Quests:** all 80 steps the game keeps track of, each with the note its makers left about it

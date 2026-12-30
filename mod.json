@@ -9,6 +9,7 @@
     {
       "guid": "de.mrkoby07.bhl.library",
       "name": "Library",
+      "version": "1.1.0",
       "link": "https://github.com/Master3307/BHL-Library"
     }
   ],
@@ -18,6 +19,12 @@
       "name": "Item Spawner",
       "link": "https://github.com/Master3307/BHL-Item-Spawner",
       "about": "Gives you items, which this mod leaves alone."
+    },
+    {
+      "guid": "de.mrkoby07.bhl.savesharing",
+      "name": "Save Sharing",
+      "link": "https://github.com/Master3307/BHL-Save-Sharing",
+      "about": "Sends your characters to friends and adds theirs. Its button sits beside the pencil."
     }
   ]
 }
