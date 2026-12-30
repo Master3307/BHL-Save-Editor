@@ -1,0 +1,23 @@
+{
+  "name": "Save Editor",
+  "description": "Changes what a character has done and can do: quests, places, skills, attributes, treasures and people. Keeps a copy of the save before every change.",
+  "author": "MrKoby07",
+  "homepage": "https://github.com/Master3307/BHL-Save-Editor",
+  "license": "MIT",
+  "updates": "https://github.com/Master3307/BHL-Save-Editor",
+  "needs": [
+    {
+      "guid": "de.mrkoby07.bhl.library",
+      "name": "Library",
+      "link": "https://github.com/Master3307/BHL-Library"
+    }
+  ],
+  "worksWith": [
+    {
+      "guid": "de.mrkoby07.bhl.itemspawner",
+      "name": "Item Spawner",
+      "link": "https://github.com/Master3307/BHL-Item-Spawner",
+      "about": "Gives you items, which this mod leaves alone."
+    }
+  ]
+}
