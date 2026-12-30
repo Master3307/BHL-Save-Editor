@@ -281,7 +281,7 @@ public class SavePanel : Panel
                 {
                     var index = i;
                     var where = part;
-                    Add(skills[i].Field("skillName").GetValue<string>(), "Whether you have learned it.", place =>
+                    Add(skills[i].Field("skillName").GetValue<string>(), "A learned skill goes into the first free place. If all are taken, choose it in the character screen.", place =>
                     {
                         var learned = save[where, index] >= 0;
                         if (Button(place, learned ? "Learned" : "Not learned", learned, 23)) save.Learn(where, index, !learned);

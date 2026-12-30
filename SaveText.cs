@@ -15,7 +15,7 @@ public class SaveText
         Alive = 10, Robbable = 11, Treasures = 12, Keys = 13, Visited = 14;
 
     // Inside the part of the hero.
-    public const int Level = 0, Gold = 1, Xp = 2, NextLevel = 3, Strength = 4, Dexterity = 5, Skill = 6, Endurance = 7, Intellect = 8, Charisma = 9, SkillSlots = 10, Points = 22;
+    public const int Level = 0, Gold = 1, Xp = 2, NextLevel = 3, Strength = 4, Dexterity = 5, Skill = 6, Endurance = 7, Intellect = 8, Charisma = 9, SkillSlots = 10, PassiveSlots = 11, Points = 22;
 
     // Inside the options.
     public const int Arena = 18;
@@ -93,15 +93,27 @@ public class SaveText
         return needed;
     }
 
-    /// <summary>Teaches a skill, or takes it away, also from where it is in use.</summary>
+    /// <summary>
+    /// Teaches a skill and puts it into the first free place, as the game's trainers do: Archery, for example, only opens the
+    /// second weapon slot while it is in use. Or takes it away, also from where it is in use.
+    /// </summary>
     /// <param name="part">Skills or Passives.</param>
     public void Learn(int part, int index, bool learned)
     {
         this[part, index] = learned ? Math.Max(0, this[part, index]) : -1;
-        if (learned) return;
         var used = part == Skills ? UsedSkills : UsedPassives;
-        for (var i = 0; i < Count(used); i++)
-            if (this[used, i] == index) this[used, i] = Empty;
+        var free = -1;
+        for (var i = Count(used) - 1; i >= 0; i--)
+        {
+            if (this[used, i] == index)
+            {
+                if (learned) return;
+                this[used, i] = Empty;
+            }
+            // How many places are open is part of the save: it grows with the level.
+            if (this[used, i] == Empty && i < this[Hero, part == Skills ? SkillSlots : PassiveSlots]) free = i;
+        }
+        if (learned && free >= 0) this[used, free] = index;
     }
 
     /// <summary>What comes on top of a stat that the game works out by itself.</summary>

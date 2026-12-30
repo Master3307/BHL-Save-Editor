@@ -10,7 +10,7 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>Opens the save editor and keeps the copies of saves.</summary>
-[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.2.0")]
+[BepInPlugin("de.mrkoby07.bhl.saveeditor", "BHL Save Editor", "1.2.1")]
 [BepInDependency(Library.Guid, "1.1.0")]
 public class SavePlugin : BaseUnityPlugin
 {

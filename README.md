@@ -15,7 +15,7 @@ In the list of characters, click the gear and then the pencil. While you play, p
 - **Hero:** level, gold, attributes and attribute points, and further down crit, speed, health, dodge and everything else from the character screen
 - **Quests:** all 80 steps the game keeps track of, each with the note its makers left about it
 - **Places:** hide them, find them, or mark them as visited
-- **Skills:** learn or forget every skill and passive
+- **Skills:** learn or forget every skill and passive. A learned one goes into the first free place, as with a trainer
 - **World:** put treasures back, bring dead people back, reopen places, hand out keys, set the arena record and New Game+
 - **Copies:** go back to how a save was before
 
