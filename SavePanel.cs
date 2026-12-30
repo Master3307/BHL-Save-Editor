@@ -8,8 +8,8 @@ using HarmonyLib;
 using UnityEngine;
 
 /// <summary>
-/// The editor. Changes stay in here until "Save changes". On the map it edits the character that is being played,
-/// in the list of characters any of them.
+/// The editor. Changes stay in here until "Save changes". On the map and in a level it edits the character that is
+/// being played, in the list of characters any of them.
 /// </summary>
 public class SavePanel : Panel
 {
@@ -27,8 +27,11 @@ public class SavePanel : Panel
         public Action<Rect> Control;
     }
 
+    /// <summary>The character to begin with in the list of characters, or 0 for the first one.</summary>
+    public int First;
+
     private Traverse database;
-    private UnityEngine.Object files, map;
+    private UnityEngine.Object files, map, level;
 
     private SaveText save;
     private string before;
@@ -48,11 +51,10 @@ public class SavePanel : Panel
         Title = "Saves";
         files = Game("MotherBrain_FileIO");
         map = Game("MotherBrain_Map");
-        var game = Game("Database");
-        // In a level, people and enemies already stand where the save put them.
-        if (!game || !files && !map || Game("MotherBrain_Ground")) return;
-        database = Traverse.Create(game);
-        if (map) Open(database.Field("activeSaveSlot").GetValue<int>());
+        level = Game("MotherBrain_Ground");
+        database = Traverse.Create(Game("Database"));
+        if (!files) Open(database.Field("activeSaveSlot").GetValue<int>());
+        else if (First > 0) Open(First);
         else Step(1);
     }
 
@@ -76,7 +78,7 @@ public class SavePanel : Panel
         if (number == 0 || !PlayerPrefs.HasKey("Data" + number)) return;
         try
         {
-            save = new SaveText(map ? Now() : PlayerPrefs.GetString("Data" + number));
+            save = new SaveText(!files ? Now() : PlayerPrefs.GetString("Data" + number));
             before = save.ToString();
         }
         catch (FormatException)
@@ -117,14 +119,12 @@ public class SavePanel : Panel
         before = save.ToString();
         PlayerPrefs.SetString("Data" + slot, before);
         PlayerPrefs.Save();
-        if (map)
-        {
-            database.Method("load", slot).GetValue();
-            database.Method("calculateDerivedStats").GetValue();
-            SavePlugin.Me.Reload = true;
-        }
+        // The one being played starts anew from its save, but not under the feet of a hero in a level.
+        if (map) SavePlugin.Load(database, slot);
+        if (!files) SavePlugin.Me.Reload = slot;
         else Traverse.Create(files).Method("generateSaveSlots", false).GetValue();
-        note = "Saved. How it was before is in \"Copies\".";
+        SavePlugin.Me.Log("Saved " + save.HeroName + ", character " + slot);
+        note = (level ? "Saved. When you close this window, you are back on the map." : "Saved.") + " How it was before is in \"Copies\".";
         Fill();
     }
 
@@ -139,7 +139,7 @@ public class SavePanel : Panel
     {
         if (save == null)
         {
-            Write(new Rect(60, 64, Width - 120, 450), database == null ? "Go back to the map first. While you are in a level, your save can't be changed." : "There is no saved character yet.", 27, Grey, TextAnchor.MiddleCenter, true);
+            Write(new Rect(60, 64, Width - 120, 450), "There is no saved character yet.", 27, Grey, TextAnchor.MiddleCenter, true);
             return;
         }
         Type();
@@ -185,6 +185,7 @@ public class SavePanel : Panel
     {
         return tab == 1 || tab == 2 ? "Careful, this gives away the story! Point at a line to read what it does."
             : tab == 5 ? "\"Take\" shows you the save as it was then. It only counts when you save the changes."
+            : level ? "Point at a line to read what it does. Saving brings you back to the map."
             : "Point at a line to read what it does.";
     }
 

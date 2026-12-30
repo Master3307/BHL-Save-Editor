@@ -8,7 +8,9 @@
 
 <h2>👀・What it does</h2>
 
-Press <kbd>F4</kbd> on the map to edit the character you are playing, or in the list of characters to edit any of them.
+In the list of characters, click the gear and then the pencil. While you play, press <kbd>F4</kbd> on the map or in a level.
+
+<p align="center"><img src="screenshots/button.png" alt="The pencil between copy and delete, beside a character" width="600"></p>
 
 - **Hero:** level, gold, attributes and attribute points
 - **Quests:** all 80 steps the game keeps track of, each with the note its makers left about it
@@ -27,7 +29,7 @@ Nothing counts until you click "Save changes", and before that the mod keeps a c
 
 - The list of quests gives away the story.
 - The game expects quests in an order. If you skip steps, somebody may have nothing more to say. Then go back with a copy.
-- In a level, the save can't be changed. Go to the map first.
+- If you save changes in a level, you are back on the map when you close the window.
 
 <h2>⚙️・Settings</h2>
 
@@ -51,7 +53,7 @@ To remove the mod, use the mod manager or delete the file. Your saves keep worki
 - **[All mods](https://github.com/Master3307/BHL-Mod-List)**: every mod for the game, with pictures of what they do
 - **[Mod Manager](https://github.com/Master3307/BHL-Mod-Manager)**: install, update and set up mods inside the game
 - **[Library](https://github.com/Master3307/BHL-Library)**: the shared engine behind the mods
-- **[Modding guide](https://github.com/Master3307/BHL-Modding-Guide)**: make your own mod, with templates
+- **[Modding guide](https://bhl-modding-guide.master3307.org)**: play with mods or make your own, step by step
 
 <h2>🔨・Build</h2>
 
