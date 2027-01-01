@@ -4,6 +4,7 @@
   "author": "MrKoby07",
   "homepage": "https://github.com/Master3307/BHL-Save-Editor",
   "license": "MIT",
+  "game": "1.5.3",
   "updates": "https://github.com/Master3307/BHL-Save-Editor",
   "needs": [
     {

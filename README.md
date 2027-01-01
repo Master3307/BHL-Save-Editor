@@ -17,7 +17,7 @@ In the list of characters, click the gear and then the pencil. While you play, p
 - **Places:** hide them, find them, or mark them as visited
 - **Skills:** learn or forget every skill and passive. A learned one goes into the first free place, as with a trainer
 - **World:** put treasures back, bring dead people back, reopen places, hand out keys, set the arena record and New Game+
-- **Copies:** go back to how a save was before
+- **Copies:** go back to how a save was before, or delete copies you don't need
 
 Nothing counts until you click "Save changes", and before that the mod keeps a copy of the save in `BepInEx/config/BHL save copies`.
 

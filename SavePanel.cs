@@ -333,12 +333,36 @@ public class SavePanel : Panel
             Fill();
             note = "There is a new copy.";
         });
+        string doomed = null; // clicked once on "Delete"
         foreach (var path in SavePlugin.Copies())
         {
             var file = path;
-            Add(SavePlugin.Describe(file), "Puts this in the place of the character you have open: " + Clean(save.HeroName) + ".", place =>
+            Add(SavePlugin.Describe(file), "\"Take\" puts it in the place of " + Clean(save.HeroName) + ". \"Delete\" removes it for good.", place =>
             {
-                if (!Button(place, "Take", false, 23)) return;
+                var half = (place.width - 10) / 2;
+                if (Button(new Rect(place.x + half + 10, place.y, half, place.height), doomed == file ? "Really?" : "Delete", doomed == file, 23))
+                {
+                    if (doomed != file)
+                    {
+                        doomed = file;
+                        note = "Click again to delete this copy for good. Your characters stay as they are.";
+                        return;
+                    }
+                    try
+                    {
+                        File.Delete(file);
+                        note = "The copy is gone.";
+                    }
+                    catch (Exception e)
+                    {
+                        if (!(e is IOException) && !(e is UnauthorizedAccessException)) throw;
+                        note = "This copy can't be deleted.";
+                    }
+                    Fill();
+                    return;
+                }
+                if (!Button(new Rect(place.x, place.y, half, place.height), "Take", false, 23)) return;
+                doomed = null;
                 try
                 {
                     save = new SaveText(File.ReadAllText(file));
